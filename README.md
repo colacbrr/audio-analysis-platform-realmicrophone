@@ -164,12 +164,11 @@ Expected local endpoints:
 
 ## Environment Variables
 
-Frontend environment variables can be used for deployment or custom local routing:
+Frontend environment variables can be used for local development or deployment:
 
 ```env
 VITE_WS_URL=ws://localhost:8000/ws-dashboard
 VITE_API_URL=http://localhost:8000
-VITE_API_URL_FASTAPI=https://your-fastapi-host
 ```
 
 ## Performance Characteristics

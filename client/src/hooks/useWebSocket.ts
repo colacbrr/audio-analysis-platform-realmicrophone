@@ -63,26 +63,14 @@ export function useWebSocket() {
 
     isConnectingRef.current = true;
 
-    // Get WebSocket URL - prioritize VITE_API_URL_FASTAPI (for Genezio deployment)
+    // Build the dashboard WebSocket URL from explicit env vars or the current host.
     let wsUrl: string;
 
-    if (import.meta.env.VITE_API_URL_FASTAPI) {
-      // Construct WebSocket URL from FastAPI URL (for Genezio deployment)
-      const apiUrl = import.meta.env.VITE_API_URL_FASTAPI;
-      // Convert https:// to wss:// and http:// to ws://
-      if (apiUrl.startsWith("https://")) {
-        wsUrl = apiUrl.replace("https://", "wss://") + "/ws-dashboard";
-      } else if (apiUrl.startsWith("http://")) {
-        wsUrl = apiUrl.replace("http://", "ws://") + "/ws-dashboard";
-      } else {
-        // If no protocol, assume https and use wss
-        wsUrl = `wss://${apiUrl}/ws-dashboard`;
-      }
-    } else if (import.meta.env.VITE_WS_URL) {
-      // Direct WebSocket URL from env (for local development)
+    if (import.meta.env.VITE_WS_URL) {
+      // Direct WebSocket URL from env.
       wsUrl = import.meta.env.VITE_WS_URL;
     } else if (import.meta.env.VITE_API_URL) {
-      // Construct WebSocket URL from API URL
+      // Construct WebSocket URL from the API base URL.
       const apiUrl = import.meta.env.VITE_API_URL;
       if (apiUrl.startsWith("https://")) {
         wsUrl = apiUrl.replace("https://", "wss://") + "/ws-dashboard";

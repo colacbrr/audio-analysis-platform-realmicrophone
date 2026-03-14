@@ -35,6 +35,7 @@ export function FilterControls({
   const [isExpanded, setIsExpanded] = useState(false);
 
   const filterTypes = [
+    { value: "bypass", label: "Bypass" },
     { value: "lowpass", label: "Low-Pass" },
     { value: "bandpass", label: "Band-Pass" },
     { value: "highpass", label: "High-Pass" },
@@ -118,7 +119,7 @@ export function FilterControls({
                 Filter Type
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
               {filterTypes.map((type) => {
                 const isActive = settings.filterType === type.value;
                 return (

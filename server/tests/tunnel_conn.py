@@ -43,7 +43,7 @@ async def test_websocket(url):
             
     except websockets.exceptions.InvalidURI:
         print(f"❌ Invalid URL: {url}")
-        print("   Use: ws://localhost:8000/ws or wss://tunnel.cristimiloiu.com/ws")
+        print("   Use: ws://localhost:8000/ws or wss://example.com/ws")
     except websockets.exceptions.InvalidStatus as e:
         print(f"❌ Server rejected WebSocket connection: {e}")
         print(f"   HTTP Status: {e.status_code if hasattr(e, 'status_code') else 'Unknown'}")
@@ -62,9 +62,7 @@ async def test_websocket(url):
 
 
 def main():
-    # Default URL: local
-    # default_url = "ws://localhost:8000/ws"
-    default_url = "wss://tunnel.cristimiloiu.com/ws"
+    default_url = "ws://localhost:8000/ws"
     
     # URL from argument or default
     url = sys.argv[1] if len(sys.argv) > 1 else default_url
@@ -75,7 +73,7 @@ def main():
         print(f"   You provided: {url}")
         print(f"\n   Examples:")
         print(f"   python3 test.py ws://localhost:8000/ws")
-        print(f"   python3 test.py wss://tunnel.cristimiloiu.com/ws")
+        print(f"   python3 test.py wss://example.com/ws")
         sys.exit(1)
     
     print("🚀 WebSocket Test")
@@ -89,4 +87,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

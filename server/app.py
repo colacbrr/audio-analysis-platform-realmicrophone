@@ -1,22 +1,23 @@
 """Main FastAPI application"""
 
 from context.lifespan import lifespan
+from config.settings import ALLOWED_ORIGINS, API_TITLE, API_VERSION
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from middleware.logging import log_requests
 from routes import api_router, websocket_router
 
 app = FastAPI(
-    title="IoT WebSocket Server",
-    version="1.0.0",
+    title=API_TITLE,
+    version=API_VERSION,
     lifespan=lifespan
 )
 
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials="*" not in ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )

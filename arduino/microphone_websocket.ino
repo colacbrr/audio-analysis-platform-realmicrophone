@@ -5,12 +5,13 @@
 // ============================================================================
 // NETWORK CONFIGURATION
 // ============================================================================
-const char *ssid = "NAVA-MAMA 5829";
-const char *password = "D76?b492";
+// Configure these values before flashing the ESP32.
+const char *ssid = "YOUR_WIFI_SSID";
+const char *password = "YOUR_WIFI_PASSWORD";
 
-// Production URL (Genezio)
-const char *WS_HOST = "12516655-cf60-4d71-a6cd-3c600fd03052.eu-central-1.cloud.genez.io";
-const int WS_PORT = 443;
+// Backend WebSocket host. For local development, replace with your machine's LAN IP.
+const char *WS_HOST = "YOUR_BACKEND_HOST";
+const int WS_PORT = 8000;
 const char *WS_PATH = "/ws";
 
 // ============================================================================

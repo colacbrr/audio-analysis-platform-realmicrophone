@@ -1,150 +1,97 @@
-# Audio Analysis Platform - Real-Time Signal Processing
+# Audio Analysis Platform
 
-Real-time audio analysis platform using ESP32, FastAPI, and React. The system captures audio data from a microphone connected to ESP32, processes the signal in real-time, and displays detailed analysis in a modern web dashboard.
+This project was built as an end-to-end real-time audio analysis system for capturing microphone data on an ESP32, streaming it through a FastAPI backend, and visualizing the results in a browser dashboard. It was created by Cristian-Adrian Colacel and Cristi Miloiu as a practical systems project combining embedded programming, backend communication, and frontend signal visualization.
 
-## 🏗️ Architecture
+Real-time audio acquisition and visualization platform built around an ESP32 sensor node, a FastAPI backend, and a React dashboard. The system streams microphone-derived measurements over WebSockets, exposes health and metadata endpoints, and renders waveform, spectrogram, band, and signal-quality views in the browser.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         ESP32 Device                            │
-│  ┌──────────────────────────────────────────────────────────┐   │
-│  │  Microphone → ADC → FFT Analysis → WebSocket             │   │
-│  │  - Sample Rate: 16kHz                                    │   │
-│  │  - FFT Samples: 128                                      │   │
-│  │  - Frequency Bands: 9 (0-8kHz)                           │   │
-│  │  - Real-time filtering & SNR calculation                 │   │
-│  └──────────────────────────────────────────────────────────┘   │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ WebSocket (WSS)
-                             │ Port 443
-                             ▼
-┌────────────────────────────────────────────────────────────────┐
-│                    FastAPI Backend Server                      │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  WebSocket Manager                                       │  │
-│  │  - /ws (ESP32 endpoint)                                  │  │
-│  │  - /ws-dashboard (Frontend endpoint)                     │  │
-│  │  - Real-time data broadcasting                           │  │
-│  │  - Connection management                                 │  │
-│  └──────────────────────────────────────────────────────────┘  │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  REST API                                                │  │
-│  │  - /api/info (System information)                        │  │
-│  │  - CORS enabled                                          │  │
-│  └──────────────────────────────────────────────────────────┘  │
-└────────────────────────────┬───────────────────────────────────┘
-                             │ WebSocket (WSS)
-                             │ HTTP/HTTPS
-                             ▼
-┌────────────────────────────────────────────────────────────────┐
-│                    React Frontend (Vite)                       │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  Real-Time Dashboard                                     │  │
-│  │  - Waveform Charts (RAW & FILTERED)                      │  │
-│  │  - Spectrogram Visualization                             │  │
-│  │  - Frequency Bands Display                               │  │
-│  │  - Signal Quality Metrics (SNR)                          │  │
-│  │  - Filter Controls (Low/High/Band-Pass)                  │  │
-│  │  - Measurement Log                                       │  │
-│  └──────────────────────────────────────────────────────────┘  │
-└────────────────────────────────────────────────────────────────┘
+## What It Does
+
+- captures live audio-derived metrics from an ESP32
+- computes FFT bands and basic filter outputs on-device
+- streams data to a FastAPI backend over WebSockets
+- broadcasts the latest measurements to one or more dashboards
+- visualizes waveforms, frequency bands, spectrogram data, and signal-quality metrics
+- exposes API and health endpoints for local development and demos
+
+## Architecture
+
+```text
+ESP32 + microphone
+  -> on-device sampling, FFT, filtering
+  -> WebSocket stream to FastAPI backend
+  -> broadcast to React dashboard clients
+  -> real-time charts, status panels, metrics cards
 ```
 
-## 📦 Components
+## Repository Layout
 
-### ESP32 Firmware (`arduino/microphone_websocket.ino`)
-- **Hardware Setup**: ESP32 + Pre-Amplifier + Electret Microphone
-
-![Hardware Setup](https://github.com/cristim67/psad-project/blob/main/images/breadboard.jpeg)
-
-- **Features**:
-  - Audio capture at 16kHz
-  - FFT analysis with 9 frequency bands
-  - Real-time filtering (Low-Pass, High-Pass, Band-Pass)
-  - Signal quality metrics: SNR, MSE, and PSNR calculations
-  - Noise gate and automatic calibration
-  - WebSocket communication with backend
-
-### Backend Server (`server/`)
-- **Framework**: FastAPI (Python)
-- **Features**:
-  - WebSocket server for ESP32 and Dashboard
-  - Real-time broadcast to all dashboards
-  - Connection management
-  - REST API for system information
-  - Structured logging
-
-![Backend Swagger UI](https://github.com/cristim67/psad-project/blob/main/images/backend-swagger.png)
-
-```bash
-http://localhost:8000/docs
+```text
+audio-analysis-platform/
+├── arduino/
+│   └── microphone_websocket.ino
+├── server/
+│   ├── app.py
+│   ├── routes/
+│   ├── services/
+│   ├── models/
+│   ├── middleware/
+│   └── tests/
+├── client/
+│   ├── src/components/
+│   ├── src/hooks/
+│   └── src/services/
+├── images/
+├── docker-compose.yml
+├── Dockerfile.backend
+└── Dockerfile.frontend
 ```
 
-### Frontend Dashboard (`client/`)
-- **Framework**: React + TypeScript + Vite
-- **UI**: Tailwind CSS
-- **Features**:
-  - Real-time visualizations (waveform, spectrogram)
-  - Audio filter controls (cutoff frequencies, voice boost)
-  - Signal quality metrics (SNR, MSE, PSNR)
-  - Measurement log
-  - Connection status (Dashboard & ESP32)
+## Screens and Assets
 
-![Frontend Dashboard](https://github.com/cristim67/psad-project/blob/main/images/frontend-dashboard.png)
+![Hardware Setup](images/breadboard.jpeg)
+![Backend Swagger UI](images/backend-swagger.png)
+![Frontend Dashboard](images/frontend-dashboard.png)
+![Frontend Dashboard 2](images/frontend-dashboard-2.png)
 
-![Frontend Dashboard 2](https://github.com/cristim67/psad-project/blob/main/images/frontend-dashboard-2.png)
+## Backend
 
-## 🚀 Running with Docker
+Framework: FastAPI
 
-### Prerequisites
-- Docker
-- Docker Compose
+Key capabilities:
+- `/api/*` REST endpoints for health and metadata
+- `/ws` endpoint for device ingestion
+- `/ws-dashboard` endpoint for frontend subscribers
+- request logging middleware
+- connection lifecycle management
 
-### Full Setup
-
-```bash
-# Clone the repository
-git clone <repository-url>
-cd psad-project
-
-# Run all services
-docker-compose up -d
-
-# Check status
-docker-compose ps
-
-# View logs
-docker-compose logs -f
-```
-
-### Access
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000/api
-- **Backend Health**: http://localhost:8000/api/health
-- **Backend WebSocket**: ws://localhost:8000/ws (ESP32)
-- **Dashboard WebSocket**: ws://localhost:8000/ws-dashboard
-
-### Stop
-```bash
-docker-compose down
-```
-
-## 🔧 Manual Configuration
-
-### Backend (FastAPI)
+Local run:
 
 ```bash
 cd server
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# or
-venv\Scripts\activate  # Windows
-
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### Frontend (React)
+Open:
+- `http://localhost:8000/docs`
+- `http://localhost:8000/api/health`
+
+## Frontend
+
+Framework: React + TypeScript + Vite
+
+Current dashboard components:
+- waveform charts
+- spectrogram chart
+- frequency band view
+- filter controls
+- signal quality cards
+- connection status bar
+- data table / measurement log
+
+Local run:
 
 ```bash
 cd client
@@ -152,119 +99,106 @@ npm install
 npm run dev
 ```
 
-### ESP32
+Default local URL:
+- `http://localhost:5173`
 
-1. Open `arduino/microphone_websocket.ino` in Arduino IDE
-2. Install required libraries:
-   - `WiFi` (built-in)
-   - `WebSocketsClient` (from Links2004)
-3. Configure WiFi credentials in code
-4. Configure WebSocket host/port
-5. Upload to ESP32
+## ESP32 Firmware
 
-## 📊 Data and Metrics
+Implemented behavior:
+- audio sampling at 16 kHz
+- FFT on 128 samples
+- 9 frequency bands
+- low-pass, high-pass, and band-pass filtering
+- derived metrics such as SNR, MSE, and PSNR
+- WebSocket transmission to the backend
 
-### Data sent by ESP32
-- `volume`: RAW amplitude (0-100%)
-- `volumeFiltered`: Filtered amplitude (0-100%)
-- `peakToPeak`: Peak-to-peak (ADC units)
-- `bands`: Array with 9 FFT bands (RAW)
-- `bandsFiltered`: Array with 9 FFT bands (FILTERED)
-- `snrRaw`: Signal-to-Noise Ratio RAW (dB)
-- `snrFiltered`: Signal-to-Noise Ratio FILTERED (dB)
-- `mse`: Mean Squared Error between RAW and FILTERED bands (lower is better)
-- `psnr`: Peak Signal-to-Noise Ratio (dB, higher is better)
-- `min`, `max`, `avg`: ADC values
+To use it:
+1. Open `arduino/microphone_websocket.ino` in Arduino IDE.
+2. Install required libraries such as `WebSocketsClient`.
+3. Configure Wi-Fi credentials and backend host placeholders in the firmware.
+4. Flash the ESP32 and start the backend/dashboard locally.
 
-### Signal Quality Metrics
-- **SNR (Signal-to-Noise Ratio)**: Measures signal quality by comparing signal energy to noise floor
-  - RAW SNR: Quality of unfiltered signal
-  - FILTERED SNR: Quality after filtering
-- **MSE (Mean Squared Error)**: Average squared difference between RAW and FILTERED frequency bands
-  - Lower values indicate better preservation of original signal characteristics
-- **PSNR (Peak Signal-to-Noise Ratio)**: Logarithmic measure of signal quality
-  - Higher values (typically >30 dB) indicate better signal quality
-  - Formula: PSNR = 20 × log₁₀(MAX_VALUE / √MSE)
+Important:
+- the committed firmware now uses placeholders instead of real credentials
+- for local development, `WS_HOST` should usually be the LAN IP of the machine running FastAPI
 
-### Available Filters
-- **Low-Pass**: Removes frequencies above cutoff
-- **High-Pass**: Removes frequencies below cutoff
-- **Band-Pass**: Keeps frequencies between 2 cutoffs
-- **Voice Boost**: Amplification for vocal bands (500Hz-2500Hz)
+## Data Contract
 
-## 🛠️ Technologies
+The streamed payloads include fields such as:
+- `volume`
+- `volumeFiltered`
+- `peakToPeak`
+- `bands`
+- `bandsFiltered`
+- `snrRaw`
+- `snrFiltered`
+- `mse`
+- `psnr`
+- `min`
+- `max`
+- `avg`
 
-- **ESP32**: WiFi-enabled microcontroller
-- **FastAPI**: Modern Python backend
-- **React + TypeScript**: Reactive frontend
-- **WebSocket**: Bidirectional real-time communication
-- **Tailwind CSS**: Modern styling
-- **Vite**: Fast build tool for frontend
-- **Docker**: Containerization and deployment
+## Docker
 
-## 📝 Project Structure
+To run the frontend and backend together:
 
-```
-psad-project/
-├── arduino/              # ESP32 Firmware
-│   └── microphone_websocket.ino
-├── server/               # FastAPI Backend
-│   ├── app.py
-│   ├── routes/          # API & WebSocket routes
-│   ├── services/        # Business logic
-│   ├── config/          # Configuration
-│   └── requirements.txt
-├── client/              # React Frontend
-│   ├── src/
-│   │   ├── components/  # React components
-│   │   ├── hooks/      # Custom hooks
-│   │   └── services/   # API utilities
-│   └── package.json
-├── docker-compose.yml   # Docker orchestration
-├── Dockerfile.backend   # Backend container
-├── Dockerfile.frontend  # Frontend container
-└── README.md
+```bash
+docker-compose up --build
 ```
 
-## 🔐 Environment Variables
+Expected local endpoints:
+- frontend: `http://localhost:3000`
+- backend docs: `http://localhost:8000/docs`
+- device WebSocket: `ws://localhost:8000/ws`
+- dashboard WebSocket: `ws://localhost:8000/ws-dashboard`
 
-### Backend
-No environment variables required (configured in code)
+## Tech Stack
 
-### Frontend
-Create `.env` in `client/`:
+- ESP32
+- FastAPI
+- WebSockets
+- React
+- TypeScript
+- Tailwind CSS
+- Docker
+
+## Environment Variables
+
+Frontend environment variables can be used for deployment or custom local routing:
+
 ```env
-VITE_API_URL_FASTAPI=wss://your-backend-url.com
+VITE_WS_URL=ws://localhost:8000/ws-dashboard
+VITE_API_URL=http://localhost:8000
+VITE_API_URL_FASTAPI=https://your-fastapi-host
 ```
 
-## 📈 Performance
+## Performance Characteristics
 
-- **Sample Rate**: 16kHz
-- **FFT Resolution**: 128 samples (~125Hz per bin)
-- **Update Rate**: 350ms (configurable)
-- **Frequency Range**: 0-8kHz
-- **Bands**: 9 bands optimized for human voice
+- sample rate: 16 kHz
+- FFT resolution: 128 samples
+- frequency range: 0-8 kHz
+- frequency bands: 9
+- send interval: 350 ms in the current firmware configuration
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
-### ESP32 not connecting
-- Check WiFi credentials
-- Check WebSocket host/port
-- Verify backend is running
+### ESP32 does not connect
 
-### Frontend not receiving data
-- Check WebSocket connection in browser console
-- Verify ESP32 is sending data
-- Check CORS settings in backend
+- verify Wi-Fi credentials in the firmware
+- verify `WS_HOST`, `WS_PORT`, and `WS_PATH`
+- make sure the backend is reachable from the ESP32 network
 
-### Docker issues
-- Verify ports 3000 and 8000 are available
-- Check logs: `docker-compose logs`
+### Frontend does not receive data
 
-## 📄 License
+- check browser console WebSocket errors
+- confirm the backend is running and `/ws-dashboard` is reachable
+- confirm the ESP32 is sending `source: "esp32"` payloads
+
+### Docker startup issues
+
+- verify ports `3000` and `8000` are free
+- check container logs with `docker-compose logs`
+
+## License
 
 See `LICENSE` for details.
-
-## 👤 Author
-
-Cristi Miloiu

@@ -16,7 +16,7 @@ router = APIRouter()
 async def home():
     """API info endpoint"""
     return {
-        "message": "IoT WebSocket Server",
+        "message": "Audio Analysis Platform API",
         "websocket": "/ws",
         "dashboard": "/ws-dashboard",
         "status": "running"
@@ -54,4 +54,3 @@ async def get_stats():
         "latest_data_count": get_latest_data_count(),
         "active_dashboard_connections": get_connection_count()
     }
-

@@ -9,7 +9,7 @@ import { FrequencyBands } from "./components/FrequencyBands";
 import { FilterControls, FilterSettings } from "./components/FilterControls";
 import { DataTable } from "./components/DataTable";
 import { SignalQuality } from "./components/SignalQuality";
-import { formatTimestamp } from "./services/api";
+import { AudioData, formatTimestamp } from "./services/api";
 
 const NUM_BANDS = 9;
 const maxPoints = 60;
@@ -35,7 +35,7 @@ function App() {
   const [bandsFiltered, setBandsFiltered] = useState<number[]>(
     new Array(NUM_BANDS).fill(0)
   );
-  const [dataHistory, setDataHistory] = useState<any[]>([]);
+  const [dataHistory, setDataHistory] = useState<AudioData[]>([]);
   const [lastUpdate, setLastUpdate] = useState<string>("-");
   const [syncStatus, setSyncStatus] = useState<string>("Not applied");
 

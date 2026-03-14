@@ -4,8 +4,29 @@ import { AudioData, processAudioData, isValidAudioData } from "../services/api";
 interface FilterSettings {
   filterType: string;
   cutoffFreq: number;
+  cutoffFreqHigh?: number;
   voiceBoost: number;
 }
+
+interface InitialDataMessage {
+  type: "initial_data";
+  data: AudioData[];
+}
+
+interface ESP32StatusMessage {
+  type: "esp32_status";
+  connected: boolean;
+}
+
+interface HeartbeatMessage {
+  type: "heartbeat";
+}
+
+type SocketMessage =
+  | InitialDataMessage
+  | ESP32StatusMessage
+  | HeartbeatMessage
+  | AudioData;
 
 export function useWebSocket() {
   const [isConnected, setIsConnected] = useState(false);
@@ -88,13 +109,13 @@ export function useWebSocket() {
 
       ws.onmessage = (event) => {
         try {
-          const message = JSON.parse(event.data);
+          const message: SocketMessage = JSON.parse(event.data);
 
-          if (message.type === "initial_data" && message.data) {
+          if (message.type === "initial_data" && Array.isArray(message.data)) {
             // Process initial data batch
             const esp32Data = message.data
-              .filter((d: any) => isValidAudioData(d))
-              .map((d: AudioData) => processAudioData(d))
+              .filter((d) => isValidAudioData(d))
+              .map((d) => processAudioData(d))
               .pop();
             if (esp32Data) setLastData(esp32Data);
           } else if (message.type === "esp32_status") {
@@ -181,7 +202,7 @@ export function useWebSocket() {
   const sendFilterSettings = (settings: FilterSettings) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       // For bandpass, send both cutoffs, otherwise only cutoffFreq
-      const settingsToSend: any = {
+      const settingsToSend: FilterSettings = {
         filterType: settings.filterType,
         cutoffFreq: settings.cutoffFreq,
         voiceBoost: settings.voiceBoost,
